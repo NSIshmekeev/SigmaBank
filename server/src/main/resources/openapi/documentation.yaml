@@ -1,0 +1,90 @@
+openapi: "3.0.3"
+info:
+  title: "SigmaBank API"
+  description: "API для банковского приложения"
+  version: "1.0.0"
+servers:
+  - url: "http://localhost:8080"
+    description: "Локальный сервер"
+
+# Настройка авторизации (чтобы можно было вставлять JWT токен прямо в Swagger)
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+paths:
+  /register:
+    post:
+      summary: "Регистрация нового пользователя"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  example: "ivan_ivanov"
+                password:
+                  type: string
+                  example: "secret123"
+      responses:
+        "201":
+          description: "Пользователь успешно зарегистрирован"
+        "409":
+          description: "Имя пользователя уже занято"
+
+  /login:
+    post:
+      summary: "Авторизация (получение токена)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  example: "ivan_ivanov"
+                password:
+                  type: string
+                  example: "secret123"
+      responses:
+        "200":
+          description: "Успешный логин"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+        "401":
+          description: "Неверный логин или пароль"
+
+  /api/me:
+    get:
+      summary: "Получение профиля пользователя (нужен токен)"
+      security:
+        - bearerAuth: [] # Указывает, что этот эндпоинт защищен
+      responses:
+        "200":
+          description: "Профиль пользователя"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  username:
+                    type: string
+                    example: "ivan_ivanov"
+                  balance:
+                    type: number
+                    example: 1000.0
+        "401":
+          description: "Токен недействителен или отсутствует"
